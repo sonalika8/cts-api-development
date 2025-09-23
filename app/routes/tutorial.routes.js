@@ -3,7 +3,8 @@ module.exports = app => {
 
     const router = require("express").Router();
 
-    router.post("/", tutorials.create);
+   const { createRecordValidator } = require("../utils/validation");
+router.post("/", createRecordValidator, tutorials.create);
 
     router.get("/", tutorials.findAll);
 

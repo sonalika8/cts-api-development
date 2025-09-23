@@ -1,29 +1,27 @@
 const db = require("./../Models");
 const { checkDuplicateTitles } = require("../utils/validation");
 const Tutorial = db.tutorials;
-
+const { validationResult } = require("express-validator");
+const e = require("express");
 
 exports.create = async (req, res) => {
     try {
-        if (!req.body.title) {
-            res.status(400).send({ message: "Content cannot be empty" });
-            return;
-        }
-        const isDuplicateTitle = await checkDuplicateTitles(req.body.title);
 
-        if (!isDuplicateTitle?.length) {
-            const tutorial = new Tutorial({
-                title: req.body.title,
-                description: req.body.description,
-                published: req.body.published ? req.body.published : false
-            });
+        const errors = validationResult(req);
+        if (errors.isEmpty()) {
+             const tutorial = new Tutorial({
+            title: req.body.title,
+            description: req.body.description,
+            published: req.body.published ? req.body.published : false
+            
+        });
+        const data = await tutorial.save(tutorial);
+        res.send(data);
+        }else {
+            return res.status(400).json({ errors: errors.array() });
+        }
 
-            const data = await tutorial.save(tutorial)
-            res.send(data);
-        }
-        else {
-            res.send({ message: "Title already exists" })
-        }
+          
     } catch (error) {
         console.log("Error ", error);
     }
